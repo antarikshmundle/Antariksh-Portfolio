@@ -50,7 +50,25 @@ function SignalMark() {
   );
 }
 
-export async function renderPortfolioCard() {
+/** Overrides for a page-specific card, e.g. a project case study. */
+export type CardContent = {
+  /** Top-left label beside the monogram. */
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  line: string;
+  footer: string;
+};
+
+export async function renderPortfolioCard(content?: CardContent) {
+  const text: CardContent = content ?? {
+    eyebrow: "Portfolio",
+    title: siteConfig.name,
+    subtitle: siteConfig.role,
+    line: "I turn models and data into working software.",
+    footer: `B.Tech ${profile.discipline} · ${profile.college}`,
+  };
+
   const [display, serif, mono] = await Promise.all([
     fontFile("SpaceGrotesk-Medium.ttf"),
     fontFile("InstrumentSerif-Italic.ttf"),
@@ -94,15 +112,15 @@ export async function renderPortfolioCard() {
             >
               AM
             </div>
-            <div style={{ ...label, display: "flex", color: color.muted }}>Portfolio</div>
+            <div style={{ ...label, display: "flex", color: color.muted }}>{text.eyebrow}</div>
           </div>
           <div style={{ ...label, display: "flex", color: color.muted }}>{siteConfig.location}</div>
         </div>
 
         {/* Identity */}
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 118, lineHeight: 1, letterSpacing: "-0.045em" }}>
-            {siteConfig.name}
+          <div style={{ display: "flex", fontSize: content ? 96 : 118, lineHeight: 1, letterSpacing: "-0.045em" }}>
+            {text.title}
           </div>
           <div
             style={{
@@ -110,15 +128,15 @@ export async function renderPortfolioCard() {
               marginTop: 10,
               fontFamily: "Serif",
               fontStyle: "italic",
-              fontSize: 84,
+              fontSize: content ? 60 : 84,
               lineHeight: 1.05,
               color: color.accent,
             }}
           >
-            {siteConfig.role}
+            {text.subtitle}
           </div>
           <div style={{ display: "flex", marginTop: 26, fontSize: 30, color: color.muted, letterSpacing: "-0.01em" }}>
-            I turn models and data into working software.
+            {text.line}
           </div>
         </div>
 
@@ -133,7 +151,7 @@ export async function renderPortfolioCard() {
           }}
         >
           <div style={{ ...label, display: "flex", color: color.muted }}>
-            {`B.Tech ${profile.discipline} · ${profile.college}`}
+            {text.footer}
           </div>
           <SignalMark />
         </div>
