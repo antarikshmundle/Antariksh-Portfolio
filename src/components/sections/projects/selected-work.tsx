@@ -1,11 +1,15 @@
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Reveal } from "@/components/motion/reveal";
+import { ButtonLink } from "@/components/ui/button";
 import { projects } from "@/data/projects";
+import { routes } from "@/data/site";
 import { FeaturedProject, ProjectIndexRow } from "./project-item";
 
 const countWords = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /**
  * Featured projects (documented write-ups) get the full case-study card;
@@ -28,7 +32,7 @@ export function SelectedWork() {
               What I&apos;ve <em>built.</em>
             </>
           }
-          intro={`Two projects written up in full — models, architecture, trade-offs and test results — and ${countWords[more.length] ?? more.length} smaller ones, each marked with where it stands.`}
+          intro={`${capitalise(countWords[featured.length] ?? String(featured.length))} projects written up in full — architecture, trade-offs and results — and ${countWords[more.length] ?? more.length} smaller ones, each marked with where it stands.`}
         />
 
         <ol className="mt-16 flex flex-col gap-24 md:mt-20 lg:mt-28 lg:gap-36">
@@ -55,6 +59,12 @@ export function SelectedWork() {
             </ol>
           </div>
         )}
+
+        <Reveal className="mt-12 md:mt-16">
+          <ButtonLink href={routes.projects} variant="secondary" icon={<ArrowRight className="size-4" strokeWidth={1.75} />}>
+            View all projects
+          </ButtonLink>
+        </Reveal>
       </Container>
     </Section>
   );

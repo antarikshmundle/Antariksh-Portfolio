@@ -11,6 +11,7 @@ import { Frame } from "@/components/ui/frame";
 import { MetaRow, type MetaItem } from "@/components/ui/meta-row";
 import { TechLabel } from "@/components/ui/tech-label";
 import {
+  deploymentsCheckedOn,
   getAdjacentProjects,
   getProjectHref,
   projects,
@@ -22,7 +23,7 @@ import {
 } from "@/data/projects";
 import { routes } from "@/data/site";
 import { cn } from "@/lib/cn";
-import { ProjectVisual } from "../projects/project-visual";
+import { ProjectMedia } from "../projects/project-media";
 import { ChapterNav } from "./chapter-nav";
 
 /* ------------------------------------------------------------------ */
@@ -148,6 +149,7 @@ const buildNotes = (notes: ProjectBuildNote[]) => (
 const chapters: Chapter[] = [
   { id: "overview", title: "Overview", render: (p) => prose(p.overview) },
   { id: "problem", title: "The problem", render: (p) => prose(p.problem) },
+  { id: "contribution", title: "My contribution", render: (p) => prose(p.role) },
   { id: "solution", title: "Approach", render: (p) => prose(p.approach) },
   {
     id: "system",
@@ -204,7 +206,7 @@ function ExternalLink({
   children: ReactNode;
 }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={buttonStyles(variant)}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={buttonStyles(variant)}>
       {children}
       <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
       <span className="sr-only">(opens in a new tab)</span>
@@ -217,7 +219,8 @@ function CaseStudyHero({ project }: { project: Project }) {
     { label: "Category", value: project.category },
     ...(project.alsoKnownAs ? [{ label: "Also known as", value: project.alsoKnownAs }] : []),
     { label: "Domain", value: project.tags.join(" · ") },
-    ...(project.status ? [{ label: "Status", value: project.status }] : []),
+    { label: "Status", value: project.status.label },
+    { label: "Deployment", value: project.liveUrl ? `Live — checked ${deploymentsCheckedOn}` : "No public deployment" },
   ];
 
   return (
@@ -225,9 +228,9 @@ function CaseStudyHero({ project }: { project: Project }) {
       <div aria-hidden="true" className="bg-grid grid-fade absolute inset-0" />
       <Container className="relative pt-8 md:pt-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <ButtonLink href={routes.work} variant="minimal" className="text-muted-foreground hover:text-foreground">
+          <ButtonLink href={routes.projects} variant="minimal" className="text-muted-foreground hover:text-foreground">
             <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            All work
+            All projects
           </ButtonLink>
           <TechLabel tone="muted">
             Project {project.number} / {String(projects.length).padStart(2, "0")}
@@ -256,12 +259,12 @@ function CaseStudyHero({ project }: { project: Project }) {
               <div className="flex flex-wrap gap-3">
                 {project.liveUrl && (
                   <ExternalLink href={project.liveUrl} variant="primary">
-                    Open live project
+                    Live demo
                   </ExternalLink>
                 )}
                 {project.github && (
                   <ExternalLink href={project.github} variant={project.liveUrl ? "secondary" : "primary"}>
-                    View source
+                    Source code
                   </ExternalLink>
                 )}
               </div>
@@ -270,14 +273,14 @@ function CaseStudyHero({ project }: { project: Project }) {
         </Grid>
 
         <figure className="enter mt-14 md:mt-20 [--enter-delay:0.28s]">
-          <ProjectVisual
-            type={project.visual.type}
-            tone={project.visual.tone}
-            number={project.number}
-            className="aspect-[4/3] md:aspect-[16/9] lg:aspect-[21/9]"
+          <ProjectMedia
+            project={project}
+            sizes="(min-width: 1440px) 1296px, 92vw"
+            eager
+            className={project.cover ? "aspect-[16/10]" : "aspect-[4/3] md:aspect-[16/9] lg:aspect-[21/9]"}
           />
           <figcaption className="type-label mt-4 text-muted-foreground">
-            Illustration, not a screenshot.
+            {project.cover?.caption ?? "Illustration, not a screenshot."}
           </figcaption>
         </figure>
       </Container>
@@ -373,9 +376,15 @@ function ProjectBrief({ project }: { project: Project }) {
               </div>
               {prose(project.overview) && <div className="mt-10">{prose(project.overview)}</div>}
             </div>
+            {project.role ? (
+              <div className="flex flex-col gap-4">
+                <h3 className="type-label text-muted-foreground">My contribution</h3>
+                {prose(project.role)}
+              </div>
+            ) : null}
             {project.features?.length ? (
               <div className="flex flex-col gap-4">
-                <h3 className="type-label text-muted-foreground">What it does</h3>
+                <h3 className="type-label text-muted-foreground">Key features</h3>
                 {list(project.features)}
               </div>
             ) : null}

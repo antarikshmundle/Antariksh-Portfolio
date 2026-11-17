@@ -29,6 +29,8 @@ export const routes = {
   home: "/",
   top: "/#top",
   work: "/#work",
+  /** Every project, as cards. */
+  projects: "/projects",
   /** The full About page. The homepage section is aboutSection. */
   about: "/about",
   aboutSection: "/#about",
