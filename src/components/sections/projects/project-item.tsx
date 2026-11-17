@@ -101,8 +101,8 @@ export function FeaturedProject({ project, reverse = false }: FeaturedProjectPro
               <ActionArrow direction="right" />
             </span>
             <span className="flex gap-5">
-              {project.liveUrl && <OutboundLink href={project.liveUrl}>Live</OutboundLink>}
-              {project.github && <OutboundLink href={project.github}>Source</OutboundLink>}
+              {project.liveUrl && <OutboundLink href={project.liveUrl}>Live site</OutboundLink>}
+              {project.github && <OutboundLink href={project.github}>Code</OutboundLink>}
             </span>
           </div>
         </div>
@@ -111,7 +111,7 @@ export function FeaturedProject({ project, reverse = false }: FeaturedProjectPro
   );
 }
 
-/** Compact row for projects without a full write-up yet. The whole row is the link. */
+/** Compact row for smaller projects, with their status. The whole row is the link. */
 export function ProjectIndexRow({ project }: { project: Project }) {
   return (
     <Link
@@ -123,7 +123,10 @@ export function ProjectIndexRow({ project }: { project: Project }) {
         <span className="type-subheading transition-transform duration-300 motion-safe:group-hover:translate-x-1">
           {project.title}
         </span>
-        <span className="type-label text-muted-foreground">{project.category}</span>
+        <span className="type-label text-muted-foreground">
+          {project.category}
+          {project.status && <span className="text-accent"> · {project.status}</span>}
+        </span>
       </span>
       <span className="type-meta col-span-2 col-start-2 row-start-2 max-w-md text-muted-foreground md:col-span-1 md:col-start-3 md:row-start-1">
         {project.summary}

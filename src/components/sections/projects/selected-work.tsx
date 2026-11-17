@@ -2,9 +2,10 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Reveal } from "@/components/motion/reveal";
-import { TechLabel } from "@/components/ui/tech-label";
 import { projects } from "@/data/projects";
 import { FeaturedProject, ProjectIndexRow } from "./project-item";
+
+const countWords = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 
 /**
  * Featured projects (documented write-ups) get the full case-study card;
@@ -19,16 +20,15 @@ export function SelectedWork() {
       <Container>
         <SectionHeading
           id="work-title"
-          index="02"
+          index="01"
           label="Projects"
           kanji="作品"
-          meta={`${String(projects.length).padStart(2, "0")} projects`}
           title={
             <>
-              Systems built end to <em>end.</em>
+              What I&apos;ve <em>built.</em>
             </>
           }
-          intro="Two in-depth case studies, then the wider set of builds across management software and IoT."
+          intro={`Two projects written up in full — models, architecture, trade-offs and test results — and ${countWords[more.length] ?? more.length} smaller ones, each marked with where it stands.`}
         />
 
         <ol className="mt-16 flex flex-col gap-24 md:mt-20 lg:mt-28 lg:gap-36">
@@ -43,10 +43,7 @@ export function SelectedWork() {
 
         {more.length > 0 && (
           <div className="mt-24 lg:mt-36">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6">
-              <h3 className="type-subheading">More builds</h3>
-              <TechLabel tone="muted">Project briefs</TechLabel>
-            </div>
+            <h3 className="type-subheading pb-6">Smaller projects</h3>
             <ol className="border-b border-border/20">
               {more.map((project, i) => (
                 <li key={project.slug}>
