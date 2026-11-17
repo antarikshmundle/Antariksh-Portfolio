@@ -1,10 +1,10 @@
 /**
  * Documented recognition only — as listed in Antariksh's resume. No dates,
- * placings beyond "Winner", counts or prizes. Add an entry here and the
- * Recognition section renders it; the type decides its treatment.
+ * placings beyond "Winner", counts or prizes. The Background section lists
+ * these under Competitions.
  */
 
-export type AchievementType = "win" | "badge" | "participation";
+export type AchievementType = "win" | "badge";
 
 export type Achievement = {
   number: string;
@@ -32,11 +32,5 @@ export const achievements: Achievement[] = [
     type: "badge",
     title: "Google Cloud Arcade",
     description: "Arcade Legend Badge.",
-  },
-  {
-    number: "04",
-    type: "participation",
-    title: "Technical project competitions",
-    description: "Alongside technology-focused college initiatives.",
   },
 ];

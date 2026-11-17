@@ -12,33 +12,28 @@ import { Status } from "@/components/ui/status";
 import { TagList } from "@/components/ui/tag-list";
 import { TechLabel } from "@/components/ui/tech-label";
 import { SignalSystem } from "@/components/sections/hero/signal-system";
+import { focusItems } from "@/data/focus";
 import { profile, routes, siteConfig } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `${siteConfig.name} is an AI & Data Science engineering student at ${profile.college}, ${profile.location}, building practical systems with data, models and software.`,
+  description: `${siteConfig.name} is an AI & Data Science student at ${profile.college}, ${profile.location}. About his work, how he approaches it and what he is focusing on now.`,
 };
 
+/** Each principle points at something the case studies document. */
 const principles = [
   {
-    title: "Build before over-explaining",
-    text: "I learn fastest by making the thing. A rough working version says more about a problem than a long plan does.",
+    title: "Say what the data can't",
+    text: "When Crop AI Analyzer is missing a weather or price feed, it shows the gap instead of inventing a number. The campus assistant answers only from stored records.",
   },
   {
-    title: "Understand the system",
-    text: "A model never lives alone. Data comes from somewhere and results go somewhere — I try to understand the whole path, not just the piece I'm writing.",
+    title: "Test models honestly",
+    text: "An early run let the disease model's test set influence early stopping. I fixed the split, then used the test set exactly once. The yield model's weak R² is reported, not hidden.",
   },
   {
-    title: "Make complexity usable",
-    text: "If something is hard to use, it isn't finished. The work is in hiding the machinery behind something clear.",
+    title: "Finish the software around it",
+    text: "A trained model is one part of a project. Most of the work is the API, the database, the error states and an interface someone can use without reading the code.",
   },
-];
-
-const focusAreas = [
-  { title: "AI / Machine learning", text: "How models are built, evaluated and put to work." },
-  { title: "Data-driven applications", text: "Applications where the data shapes what people see and do." },
-  { title: "Software systems", text: "The engineering around a model — interfaces, structure and reliability." },
-  { title: "Applied projects", text: "Building against real problems rather than isolated exercises." },
 ];
 
 function ChapterHeader({ index, label, id, title }: { index: string; label: string; id: string; title: string }) {
@@ -82,7 +77,7 @@ export default function AboutPage() {
           <Grid className="mt-10 gap-y-10 md:mt-14">
             <Reveal className="flex flex-col gap-6 md:col-span-6 lg:col-span-7">
               <p className="type-subheading text-balance lg:text-[1.875rem] lg:leading-[1.25]">
-                I&apos;m {siteConfig.name}, an {profile.discipline} engineering student based in{" "}
+                I&apos;m {siteConfig.name}, an {profile.discipline} student based in{" "}
                 {profile.location}. I&apos;m most interested in what happens after
                 a model works: making it part of something people can use.
               </p>
@@ -136,11 +131,11 @@ export default function AboutPage() {
           <ChapterHeader index="03" label="Now" id="focus-title" title="Current focus" />
           <Grid className="mt-10 gap-y-10 md:mt-14">
             <ol className="md:col-span-6 lg:col-span-8">
-              {focusAreas.map(({ title, text }, i) => (
-                <li key={title} className="grid gap-2 border-t border-border/20 py-6 last:border-b md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1fr)] md:items-baseline md:gap-6">
-                  <TechLabel tone="muted">{String(i + 1).padStart(2, "0")}</TechLabel>
+              {focusItems.map(({ number, title, description }) => (
+                <li key={number} className="grid gap-2 border-t border-border/20 py-6 last:border-b md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1fr)] md:items-baseline md:gap-6">
+                  <TechLabel tone="muted">{number}</TechLabel>
                   <h3 className="type-subheading">{title}</h3>
-                  <p className="type-body text-muted-foreground">{text}</p>
+                  <p className="type-body text-muted-foreground">{description}</p>
                 </li>
               ))}
             </ol>

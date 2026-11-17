@@ -82,9 +82,9 @@ export const projects: Project[] = [
     number: "01",
     title: "PCE Campus Navigator",
     featured: true,
-    kicker: "Grounded campus search and navigation",
+    kicker: "Campus search, distance estimates and a Google Maps hand-off",
     summary:
-      "Navigation for the PCE campus, built to help students and visitors find the right place, estimate the distance, and hand off to Google Maps for walking directions.",
+      "A map-first web app for the Priyadarshini College of Engineering campus. It finds any of 69 campus places even with typos, answers questions only from stored records, and hands off to Google Maps for walking directions.",
     category: "Campus navigation",
     tags: ["Navigation", "Campus"],
     visual: { type: "campus", tone: "surface" },
@@ -188,14 +188,14 @@ export const projects: Project[] = [
       "Map availability depends on the Google Maps configuration and billing, which sit outside the application.",
     ],
     outcome:
-      "The documented feature set is complete, from search and the Campus AI through Nearby and the admin area. The project went through a documented Stage 13 QA pass covering API and security checks, browser flows, error states, responsive layouts and reduced-motion behaviour, and the documentation records Stage 13's final status as PASS.",
+      "The documented feature set is complete, from search and the Campus AI through Nearby and the admin area. The project went through a documented Stage 13 QA pass covering API and security checks, browser flows, error states, responsive layouts and reduced-motion behaviour, and the project's own documentation records Stage 13's final status as PASS. That is my own QA pass, not an external audit.",
     results: [
-      { value: "69", label: "Canonical campus places", detail: "One directory that search, the Campus AI and the map all resolve to." },
+      { value: "69", label: "Canonical campus places", detail: "The count in the project's campus directory, which search, the Campus AI and the map all resolve to." },
       { value: "8", label: "Search match tiers", detail: "From exact name down to description, with length-aware typo tolerance." },
       { value: "105", label: "Nearby places outside the directory", detail: "71 around PCE and 34 across Nagpur, from OpenStreetMap." },
-      { value: "PASS", label: "Stage 13 QA", detail: "API, security, browser flows, error states, responsive and reduced-motion checks." },
+      { value: "PASS", label: "Stage 13 QA (self-run)", detail: "The project's own QA pass: API, security, browser flows, error states, responsive and reduced-motion checks." },
     ],
-    resultsSource: "Figures from the project's README and Stage 13 QA documentation.",
+    resultsSource: "As documented in the project's README and Stage 13 QA notes. Not independently audited.",
     future: "The next steps remove the current constraints and harden what is already there.",
     roadmap: [
       "Enable the Google Routes API, with quotas, to switch on in-app navigation",
@@ -222,9 +222,9 @@ export const projects: Project[] = [
     // redirects here (next.config.ts).
     alsoKnownAs: "AgriVerse",
     featured: true,
-    kicker: "Three trained models, one honest advisory",
+    kicker: "Three trained models behind one farm advisory",
     summary:
-      "A farm decision-support platform that combines three trained models — crop recommendation, plant-disease detection and yield prediction — with live weather and market data, and says plainly when evidence is missing.",
+      "A farm decision-support app that serves crop recommendation, plant-disease detection and yield prediction alongside live weather and market prices. When data is missing, it says so instead of filling the gap.",
     category: "Applied AI",
     tags: ["Machine learning", "Computer vision", "Agriculture"],
     visual: { type: "inference", tone: "outline" },
@@ -332,33 +332,97 @@ export const projects: Project[] = [
       "Tables are created with create_all() and there is no migration tooling — workable because every schema change so far has been additive.",
     ],
     outcome:
-      "All three models ship with the repository as trained artifacts, each beside a metadata file recording its dataset, split and test metrics, so the app runs without a training step. The backend includes pytest modules for authentication, farms, each model, weather, market, schemes, alerts, history and reports.",
+      "All three models ship with the repository as trained artifacts, each beside a metadata file recording its dataset, split and test metrics, so the app runs without a training step. The metrics below are the ones those files report from the project's own evaluation runs; they have not been independently reproduced. The backend includes pytest modules for authentication, farms, each model, weather, market, schemes, alerts, history and reports.",
     results: [
-      { value: "95.8%", label: "Disease model test accuracy", detail: "MobileNetV2 · 38 classes · 10,849 held-out images · macro-F1 0.949" },
-      { value: "0.9955", label: "Crop model held-out macro-F1", detail: "RandomForest · 22 crops · vs 0.9794 for the DecisionTree it replaced" },
-      { value: "1.82", label: "Yield model test MAE, t/ha", detail: "Chronological split · tested on 2018–2020 · R² 0.072, reported with its diagnosis" },
+      { value: "95.8%", label: "Reported disease-model test accuracy", detail: "MobileNetV2 · 38 classes · 10,849 held-out images · macro-F1 0.949" },
+      { value: "0.9955", label: "Reported crop-model macro-F1", detail: "RandomForest · 22 crops · vs 0.9794 for the DecisionTree it replaced" },
+      { value: "1.82", label: "Reported yield-model test MAE, t/ha", detail: "Chronological split · tested on 2018–2020 · R² 0.072, reported with its diagnosis" },
       { value: "3", label: "Trained models in the API", detail: "Each fails with an explicit 503, never a silent fallback" },
     ],
-    resultsSource: "Test metrics as recorded in the repository's model metadata files.",
+    resultsSource: "Reported by the project's own evaluation runs, as recorded in the repository's model metadata files. Not independently reproduced.",
+  },
+  /*
+   * Smaller projects. Each is described only as far as its repository (or,
+   * for the IoT build, Antariksh's own account) supports — status included.
+   */
+  {
+    slug: "ashwamedh-2026-website",
+    number: "03",
+    title: "ASHWAMEDH 2026 Website",
+    summary:
+      "An independently initiated website and admin CMS project for ASHWAMEDH 2026, developed with AI coding assistance. It is still in progress and has not launched.",
+    category: "Web development",
+    tags: ["Web", "Events"],
+    status: "In progress · not launched",
+    visual: { type: "records", tone: "outline" },
+    // Owner-verified: Antariksh's own initiative, solo developer, AI-assisted.
+    // The implementation lives on the develop branch; main holds only a stub.
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vitest"],
+    github: "https://github.com/antarikshmundle/ASHWAMEDH-WEBSITE/tree/develop",
+    overview:
+      "I started this website and admin CMS for ASHWAMEDH 2026 on my own initiative, and I'm the only developer on it. I develop it with the help of an AI coding assistant; it remains my own project.",
+    features: [
+      "Public pages for the event and its individual events",
+      "An admin area for editing events, media, gallery, team and site settings",
+      "Admin sign-in with hashed passwords and a signed session cookie",
+      "Supabase Postgres for content and Supabase Storage for media",
+      "Database migrations and an automated test suite run with Vitest",
+    ],
+    challenges: [
+      "Not launched: there is no production deployment yet.",
+      "The work so far is on the repository's develop branch; the main branch holds only the initial setup.",
+      "Developed with AI coding assistance.",
+      "This is my own project, not an official college website.",
+    ],
   },
   {
-    slug: "gym-management-system",
-    number: "03",
-    title: "Gym Management System",
+    slug: "deepfake-image-detector",
+    number: "04",
+    title: "Deepfake Image Detector",
     summary:
-      "A management system for running a gym, keeping members and day-to-day records organised in one place.",
-    category: "Management software",
-    tags: ["Software", "Management"],
-    visual: { type: "records", tone: "inverse" },
+      "A Streamlit prototype that runs face images through pretrained deepfake-detection models from published research. I built the app around the models; I did not train them.",
+    category: "Computer vision",
+    tags: ["Computer vision", "Prototype"],
+    status: "Experiment · incomplete",
+    visual: { type: "inference", tone: "inverse" },
+    technologies: ["Python", "Streamlit", "PyTorch", "EfficientNet-B4 (pretrained)", "BlazeFace"],
+    github: "https://github.com/antarikshmundle/deepfake-image-detector",
+    features: [
+      "A Streamlit interface for uploading an image or a video",
+      "Intended pipeline: BlazeFace finds the face, then a pretrained EfficientNet-B4 detector scores it as real or fake",
+    ],
+    challenges: [
+      "The detection models are external pretrained research models. I did not train them, and the project makes no accuracy claim of its own.",
+      "The accuracy charts in the app use placeholder data, so they are not results.",
+      "The repository is incomplete: helper modules it imports are not committed, so it does not run as it stands.",
+      "An experiment, not a production tool.",
+    ],
   },
   {
     slug: "iot-environmental-monitoring-system",
-    number: "04",
+    number: "05",
     title: "IoT Environmental Monitoring System",
-    summary: "An IoT system for monitoring environmental conditions, reading sensor data from connected hardware.",
+    summary:
+      "A small environmental monitoring prototype using an ESP8266 NodeMCU and DHT11 sensor to read temperature and humidity, with readings displayed through the Arduino Serial Monitor.",
     category: "IoT",
-    tags: ["IoT", "Monitoring"],
+    tags: ["IoT", "Sensors"],
+    status: "Working prototype",
     visual: { type: "sensor", tone: "surface" },
+    technologies: ["ESP8266 / NodeMCU", "DHT11", "Arduino Serial Monitor"],
+  },
+  {
+    slug: "gym-management-system",
+    number: "06",
+    title: "Gym Management System",
+    // One project under two names; the repository is rkfitness-website.
+    alsoKnownAs: "RK Fitness",
+    summary:
+      "An early Flask and SQLite app for keeping a gym's membership records: adding members, listing them and working out when each membership expires. It is unfinished, and the committed code is missing its page template, so it does not run yet.",
+    category: "Web development",
+    tags: ["Web", "Records"],
+    status: "Incomplete",
+    visual: { type: "records", tone: "inverse" },
+    technologies: ["Python", "Flask", "SQLite"],
   },
 ];
 
