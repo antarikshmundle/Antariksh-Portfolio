@@ -138,20 +138,23 @@ export function Hero() {
         {/* Verified figures */}
         <dl className="enter z-10 mt-6 grid grid-cols-2 gap-y-5 border-t border-foreground/15 pt-5 sm:grid-cols-3 md:mt-8 md:gap-y-6 md:pt-6 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-5 lg:gap-y-3 lg:border-t-0 lg:pt-0" style={delay(0.12)}>
           {points.map(({ icon: Icon, value, label }, i) => (
+            // A dl group may only hold dt and dd, so the icon lives inside the dd and the
+            // label is indented by the icon's width plus the gap (pl-9) to keep the column.
             <div
               key={label}
               // Two columns on phones, one row of three from sm up.
               className={cn(
-                "flex items-start gap-3 border-foreground/15 pr-3",
+                "flex flex-col gap-1.5 border-foreground/15 pr-3",
                 i === 1 && "border-l pl-4",
                 i === 2 && "sm:border-l sm:pl-4",
               )}
             >
-              <Icon aria-hidden="true" className="mt-1 size-6 shrink-0 text-accent" strokeWidth={1.5} />
-              <div className="flex flex-col gap-1.5">
-                <dt className="type-label order-2 leading-snug tracking-[0.08em] text-foreground/78">{label}</dt>
-                <dd className="order-1 font-display text-2xl leading-none font-medium tracking-[-0.03em] md:text-3xl">{value}</dd>
-              </div>
+              <dt className="type-label order-2 pl-9 leading-snug tracking-[0.08em] text-foreground/78">{label}</dt>
+              <dd className="order-1 flex items-start gap-3 font-display text-2xl leading-none font-medium tracking-[-0.03em] md:text-3xl">
+                {/* -mb-1 cancels mt-1, so the icon never makes the row taller than the value. */}
+                <Icon aria-hidden="true" className="mt-1 -mb-1 size-6 shrink-0 text-accent" strokeWidth={1.5} />
+                {value}
+              </dd>
             </div>
           ))}
         </dl>

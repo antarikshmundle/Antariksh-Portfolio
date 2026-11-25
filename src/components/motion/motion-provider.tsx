@@ -4,7 +4,8 @@ import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 
 /**
- * App-wide motion defaults. reducedMotion="user" makes every Framer Motion
+ * Framer Motion defaults, wrapped around the /design-system motion demos (the
+ * only Framer Motion components on the site). reducedMotion="user" makes every Framer Motion
  * animation honour prefers-reduced-motion: transforms are skipped and only
  * opacity transitions remain.
  */

@@ -1,6 +1,5 @@
 "use client";
 
-import { inView, useReducedMotionConfig } from "framer-motion";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 type RevealProps = {
@@ -18,6 +17,8 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
  * (client navigation, re-mounts) are new content and may animate from hidden.
  */
 let pageHydrated = false;
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** Drops every inline style Reveal set, leaving the element in its natural, visible state. */
 function settle(element: HTMLElement) {
@@ -39,14 +40,14 @@ function settle(element: HTMLElement) {
  */
 export function Reveal({ children, delay = 0, className }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotionConfig();
 
   useLayoutEffect(() => {
     const element = ref.current;
     const fromServer = !pageHydrated;
     if (fromServer) requestAnimationFrame(() => (pageHydrated = true));
     // Reduced motion: content is shown immediately and never hidden.
-    if (!element || reduceMotion) return;
+    // Without IntersectionObserver there is nothing to trigger the reveal, so the same applies.
+    if (!element || window.matchMedia(REDUCED_MOTION).matches || !("IntersectionObserver" in window)) return;
 
     // Server-rendered content the reader can already see is left as it is.
     if (fromServer && element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
@@ -55,9 +56,11 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
     element.style.transform = "translateY(16px)";
 
     let failsafe: number | undefined;
-    const stop = inView(
-      element,
-      () => {
+    // Fires once, as soon as any part of the element is inside the viewport minus its bottom 10%.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
         element.style.transition = `opacity ${DURATION_MS}ms ${EASE} ${delay}s, transform ${DURATION_MS}ms ${EASE} ${delay}s`;
         // Next frame, so the hidden state is committed before the transition runs.
         requestAnimationFrame(() => {
@@ -66,15 +69,26 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
         });
         failsafe = window.setTimeout(() => settle(element), DURATION_MS + delay * 1000 + 250);
       },
-      { margin: "0px 0px -10% 0px" },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0 },
     );
+    observer.observe(element);
+
+    // If the reader switches reduced motion on mid-visit, show everything that is still hidden.
+    const query = window.matchMedia(REDUCED_MOTION);
+    const onPreferenceChange = () => {
+      if (!query.matches) return;
+      observer.disconnect();
+      settle(element);
+    };
+    query.addEventListener("change", onPreferenceChange);
 
     return () => {
-      stop();
+      observer.disconnect();
+      query.removeEventListener("change", onPreferenceChange);
       window.clearTimeout(failsafe);
       settle(element);
     };
-  }, [delay, reduceMotion]);
+  }, [delay]);
 
   return (
     <div ref={ref} className={className}>
