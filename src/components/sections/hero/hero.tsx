@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, CalendarDays, MapPin, Target, type LucideIcon } 
 import portrait from "@/assets/portrait/antariksh-mundle.png";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
+import { ResumeButton } from "@/components/ui/resume-button";
 import { TechLabel } from "@/components/ui/tech-label";
 import { getProject } from "@/data/projects";
 import { profile, routes, siteConfig } from "@/data/site";
@@ -107,6 +108,7 @@ export function Hero() {
             >
               About me
             </ButtonLink>
+            <ResumeButton className="bg-background/40" />
           </div>
         </div>
 

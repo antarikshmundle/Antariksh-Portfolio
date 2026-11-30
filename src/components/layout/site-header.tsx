@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Download, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/layout/container";
-import { navigation, routes, siteConfig } from "@/data/site";
+import { navigation, resume, routes, siteConfig } from "@/data/site";
 import { socials } from "@/data/socials";
 import { cn } from "@/lib/cn";
 
@@ -145,7 +145,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <div className="hidden items-center lg:flex">
+        <div className="hidden items-center gap-6 lg:flex xl:gap-9">
           <nav aria-label="Primary">
             <ul className="flex items-center gap-6 xl:gap-9">
               {navigation.map((item) => {
@@ -175,6 +175,20 @@ export function SiteHeader() {
               })}
             </ul>
           </nav>
+          {/* A file, not a section: kept outside the section nav, as a small outlined control. */}
+          <a
+            href={resume.href}
+            download={resume.filename}
+            className="type-label group inline-flex h-9 items-center gap-2 border border-border/40 px-3 text-xs tracking-[0.1em] text-foreground transition-colors duration-200 hover:border-foreground hover:bg-surface-raised"
+          >
+            Resume
+            <span className="sr-only"> (PDF)</span>
+            <Download
+              aria-hidden="true"
+              className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-y-0.5"
+              strokeWidth={1.75}
+            />
+          </a>
         </div>
 
         <button
@@ -218,14 +232,26 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <a
-            href={emailHref}
-            className="type-label inline-flex h-12 items-center justify-center gap-2 bg-accent text-accent-foreground"
-            onClick={() => setOpen(false)}
-          >
-            Get in touch
-            <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          </a>
+          <div className="flex flex-col gap-3">
+            {/* Downloading doesn't navigate, so the menu stays open (and focus stays put). */}
+            <a
+              href={resume.href}
+              download={resume.filename}
+              className="type-label inline-flex h-12 items-center justify-center gap-2 border border-border/40 text-foreground"
+            >
+              Download resume
+              <span className="sr-only"> (PDF)</span>
+              <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </a>
+            <a
+              href={emailHref}
+              className="type-label inline-flex h-12 items-center justify-center gap-2 bg-accent text-accent-foreground"
+              onClick={() => setOpen(false)}
+            >
+              Get in touch
+              <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </a>
+          </div>
         </Container>
       </nav>
     </header>
