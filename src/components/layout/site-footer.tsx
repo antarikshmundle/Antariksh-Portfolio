@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { TechLabel } from "@/components/ui/tech-label";
-import { navigation, siteConfig } from "@/data/site";
+import { navigation, resume, siteConfig } from "@/data/site";
 import { socials } from "@/data/socials";
 
 const linkStyles =
@@ -37,6 +37,13 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a href={resume.href} download={resume.filename} className={`${linkStyles} inline-flex items-center gap-1.5`}>
+                  Resume
+                  <span className="sr-only"> (PDF)</span>
+                  <Download aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+                </a>
+              </li>
             </ul>
           </nav>
 

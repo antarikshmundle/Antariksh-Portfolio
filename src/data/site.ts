@@ -39,6 +39,15 @@ export const routes = {
   contact: "/#contact",
 } as const;
 
+/**
+ * The downloadable resume, served from public/. `filename` is the name the
+ * browser saves it under (the link's download attribute).
+ */
+export const resume = {
+  href: "/Antariksh-Mundle-Resume.pdf",
+  filename: "Antariksh-Mundle-Resume.pdf",
+} as const;
+
 /** Primary navigation, shared by the header and footer, in page order. */
 export const navigation = [
   { label: "Home", href: routes.top },

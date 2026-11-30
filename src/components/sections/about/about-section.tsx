@@ -5,6 +5,7 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
+import { ResumeButton } from "@/components/ui/resume-button";
 import { routes } from "@/data/site";
 
 export function AboutSection() {
@@ -33,13 +34,19 @@ export function AboutSection() {
           </Reveal>
 
           <Reveal delay={0.08} className="md:col-span-6 lg:col-span-4 lg:col-start-9">
-            <ButtonLink
-              href={routes.about}
-              variant="secondary"
-              icon={<ArrowRight className="size-4" strokeWidth={1.75} />}
-            >
-              More about me
-            </ButtonLink>
+            <p className="type-meta max-w-[32ch] text-muted-foreground">
+              Explore my experience, technical skills and projects.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <ResumeButton variant="primary" />
+              <ButtonLink
+                href={routes.about}
+                variant="secondary"
+                icon={<ArrowRight className="size-4" strokeWidth={1.75} />}
+              >
+                More about me
+              </ButtonLink>
+            </div>
           </Reveal>
         </Grid>
       </Container>
