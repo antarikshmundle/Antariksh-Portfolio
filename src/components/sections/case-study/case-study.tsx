@@ -9,9 +9,9 @@ import { ActionArrow } from "@/components/ui/action-arrow";
 import { ButtonLink, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { MetaRow, type MetaItem } from "@/components/ui/meta-row";
-import { TagList } from "@/components/ui/tag-list";
 import { TechLabel } from "@/components/ui/tech-label";
 import {
+  deploymentsCheckedOn,
   getAdjacentProjects,
   getProjectHref,
   projects,
@@ -23,7 +23,7 @@ import {
 } from "@/data/projects";
 import { routes } from "@/data/site";
 import { cn } from "@/lib/cn";
-import { ProjectVisual } from "../projects/project-visual";
+import { ProjectMedia } from "../projects/project-media";
 import { ChapterNav } from "./chapter-nav";
 
 /* ------------------------------------------------------------------ */
@@ -149,7 +149,8 @@ const buildNotes = (notes: ProjectBuildNote[]) => (
 const chapters: Chapter[] = [
   { id: "overview", title: "Overview", render: (p) => prose(p.overview) },
   { id: "problem", title: "The problem", render: (p) => prose(p.problem) },
-  { id: "solution", title: "The solution", render: (p) => prose(p.approach) },
+  { id: "contribution", title: "My contribution", render: (p) => prose(p.role) },
+  { id: "solution", title: "Approach", render: (p) => prose(p.approach) },
   {
     id: "system",
     title: "System",
@@ -205,7 +206,7 @@ function ExternalLink({
   children: ReactNode;
 }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={buttonStyles(variant)}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={buttonStyles(variant)}>
       {children}
       <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
       <span className="sr-only">(opens in a new tab)</span>
@@ -218,8 +219,8 @@ function CaseStudyHero({ project }: { project: Project }) {
     { label: "Category", value: project.category },
     ...(project.alsoKnownAs ? [{ label: "Also known as", value: project.alsoKnownAs }] : []),
     { label: "Domain", value: project.tags.join(" · ") },
-    ...(project.status ? [{ label: "Status", value: project.status }] : []),
-    { label: "Write-up", value: project.overview ? "Full case study" : "Project brief" },
+    { label: "Status", value: project.status.label },
+    { label: "Deployment", value: project.liveUrl ? `Live — checked ${deploymentsCheckedOn}` : "No public deployment" },
   ];
 
   return (
@@ -227,9 +228,9 @@ function CaseStudyHero({ project }: { project: Project }) {
       <div aria-hidden="true" className="bg-grid grid-fade absolute inset-0" />
       <Container className="relative pt-8 md:pt-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <ButtonLink href={routes.work} variant="minimal" className="text-muted-foreground hover:text-foreground">
+          <ButtonLink href={routes.projects} variant="minimal" className="text-muted-foreground hover:text-foreground">
             <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            All work
+            All projects
           </ButtonLink>
           <TechLabel tone="muted">
             Project {project.number} / {String(projects.length).padStart(2, "0")}
@@ -258,12 +259,12 @@ function CaseStudyHero({ project }: { project: Project }) {
               <div className="flex flex-wrap gap-3">
                 {project.liveUrl && (
                   <ExternalLink href={project.liveUrl} variant="primary">
-                    Open live project
+                    Live demo
                   </ExternalLink>
                 )}
                 {project.github && (
                   <ExternalLink href={project.github} variant={project.liveUrl ? "secondary" : "primary"}>
-                    View source
+                    Source code
                   </ExternalLink>
                 )}
               </div>
@@ -272,14 +273,14 @@ function CaseStudyHero({ project }: { project: Project }) {
         </Grid>
 
         <figure className="enter mt-14 md:mt-20 [--enter-delay:0.28s]">
-          <ProjectVisual
-            type={project.visual.type}
-            tone={project.visual.tone}
-            number={project.number}
-            className="aspect-[4/3] md:aspect-[16/9] lg:aspect-[21/9]"
+          <ProjectMedia
+            project={project}
+            sizes="(min-width: 1440px) 1296px, 92vw"
+            eager
+            className={project.cover ? "aspect-[16/10]" : "aspect-[4/3] md:aspect-[16/9] lg:aspect-[21/9]"}
           />
           <figcaption className="type-label mt-4 text-muted-foreground">
-            Conceptual diagram of the project&apos;s domain — not a product screenshot.
+            {project.cover?.caption ?? "Illustration, not a screenshot."}
           </figcaption>
         </figure>
       </Container>
@@ -313,11 +314,12 @@ function ResultsBand({ results, source }: { results: ProjectResult[]; source?: s
 }
 
 function CaseStudyChapters({ project }: { project: Project }) {
+  // Only featured projects have a full write-up; the rest get a short brief.
+  if (!project.featured) return <ProjectBrief project={project} />;
+
   const present = chapters
     .map((chapter) => ({ ...chapter, content: chapter.render(project) }))
     .filter((chapter) => chapter.content !== null);
-
-  if (present.length === 0) return <ProjectBrief project={project} />;
 
   return (
     <Section>
@@ -354,8 +356,8 @@ function CaseStudyChapters({ project }: { project: Project }) {
 }
 
 /**
- * Projects without a published write-up get an honest brief: what is
- * documented, and a route to the projects that are written up in full.
+ * Smaller projects get a short brief: what it is, what it does, where it
+ * falls short, and a route to the projects that are written up in full.
  */
 function ProjectBrief({ project }: { project: Project }) {
   const writtenUp = projects.filter((p) => p.featured && p.slug !== project.slug);
@@ -364,22 +366,42 @@ function ProjectBrief({ project }: { project: Project }) {
     <Section aria-labelledby="brief-title">
       <Container>
         <Grid className="gap-y-12">
-          <div className="md:col-span-6 lg:col-span-6">
-            <div className="flex items-baseline gap-4 border-t border-border/25 pt-6">
-              <span className="type-label text-accent">01</span>
-              <h2 id="brief-title" className="type-section">
-                Project brief
-              </h2>
+          <div className="flex flex-col gap-12 md:col-span-6 lg:col-span-6">
+            <div>
+              <div className="flex items-baseline gap-4 border-t border-border/25 pt-6">
+                <span className="type-label text-accent">01</span>
+                <h2 id="brief-title" className="type-section">
+                  Project brief
+                </h2>
+              </div>
+              {prose(project.overview) && <div className="mt-10">{prose(project.overview)}</div>}
             </div>
-            <p className="type-body-lg mt-10 max-w-[56ch] text-foreground/85">{project.summary}</p>
-            <TagList className="mt-8" label="Domain" items={project.tags} />
+            {project.role ? (
+              <div className="flex flex-col gap-4">
+                <h3 className="type-label text-muted-foreground">My contribution</h3>
+                {prose(project.role)}
+              </div>
+            ) : null}
+            {project.features?.length ? (
+              <div className="flex flex-col gap-4">
+                <h3 className="type-label text-muted-foreground">Key features</h3>
+                {list(project.features)}
+              </div>
+            ) : null}
+            {project.challenges?.length ? (
+              <div className="flex flex-col gap-4">
+                <h3 className="type-label text-muted-foreground">Limitations</h3>
+                {list(project.challenges)}
+              </div>
+            ) : null}
+            {project.technologies?.length ? stack(project.technologies) : null}
           </div>
 
           <div className="md:col-span-6 lg:col-span-5 lg:col-start-8">
-            <Frame caption={<TechLabel tone="muted">Status of this write-up</TechLabel>}>
+            <Frame caption={<TechLabel tone="muted">About this page</TechLabel>}>
               <p className="type-body text-muted-foreground">
-                A full case study for this project hasn&apos;t been published yet. This brief is
-                everything documented so far — nothing has been filled in.
+                This is a smaller project, so it gets a short brief rather than a full case study.
+                Everything here comes from the project&apos;s own code or my own account of it.
               </p>
               {writtenUp.length > 0 && (
                 <div className="mt-8">

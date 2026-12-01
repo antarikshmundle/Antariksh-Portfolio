@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { PortfolioChrome } from "@/components/layout/portfolio-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { MotionProvider } from "@/components/motion/motion-provider";
 import { siteConfig } from "@/data/site";
 import { fontVariables } from "@/lib/fonts";
 import "@/styles/globals.css";
@@ -51,15 +50,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Skip to content
           </a>
         </PortfolioChrome>
-        <MotionProvider>
-          <PortfolioChrome>
-            <SiteHeader />
-          </PortfolioChrome>
-          {children}
-          <PortfolioChrome>
-            <SiteFooter />
-          </PortfolioChrome>
-        </MotionProvider>
+        <PortfolioChrome>
+          <SiteHeader />
+        </PortfolioChrome>
+        {children}
+        <PortfolioChrome>
+          <SiteFooter />
+        </PortfolioChrome>
       </body>
     </html>
   );

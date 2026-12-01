@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, CalendarDays, MapPin, Target, Trophy, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarDays, MapPin, Target, type LucideIcon } from "lucide-react";
 import portrait from "@/assets/portrait/antariksh-mundle.png";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
+import { ResumeButton } from "@/components/ui/resume-button";
 import { TechLabel } from "@/components/ui/tech-label";
-import { achievements } from "@/data/achievements";
 import { getProject } from "@/data/projects";
 import { profile, routes, siteConfig } from "@/data/site";
 import { cn } from "@/lib/cn";
@@ -16,18 +16,16 @@ type ProofPoint = { icon: LucideIcon; value: string; label: string };
 
 /**
  * Proof points, each read from the data files so the hero can never claim
- * more than the case studies and records document.
+ * more than the case studies document. Awards live in Background only.
  */
 function proofPoints(): ProofPoint[] {
   const crop = getProject("crop-ai-analyzer")?.results?.[0];
   const campus = getProject("pce-campus-navigator")?.results?.[0];
-  const win = achievements.find((a) => a.type === "win");
 
   return [
-    crop && { icon: Target, value: crop.value, label: "Test accuracy · plant-disease model" },
-    campus && { icon: MapPin, value: campus.value, label: "Campus places mapped" },
-    win && { icon: Trophy, value: "Winner", label: win.title },
-    { icon: CalendarDays, value: profile.graduation, label: "B.Tech AI & DS · expected" },
+    crop && { icon: Target, value: crop.value, label: "Reported test accuracy, plant-disease model" },
+    campus && { icon: MapPin, value: campus.value, label: "Places in the campus navigator's directory" },
+    { icon: CalendarDays, value: profile.graduation, label: "Expected graduation, B.Tech" },
   ].filter((point): point is ProofPoint => Boolean(point));
 }
 
@@ -93,13 +91,14 @@ export function Hero() {
           </h1>
 
           <p className="enter type-body-lg mt-5 max-w-[36rem] text-foreground/78 lg:mt-4 lg:text-[1.0625rem]" style={delay(0.04)}>
-            An {profile.discipline} engineering student at {profile.college}, {city} — building across
-            machine learning, data, full-stack development and IoT.
+            I study AI and data science, and most of what I build pairs a trained model with the
+            software around it — a farm advisory app running three models, and a search tool for my
+            college campus.
           </p>
 
           <div className="enter mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:mt-6" style={delay(0.08)}>
             <ButtonLink href={routes.work} icon={<ArrowRight className="size-4" strokeWidth={1.75} />}>
-              Explore my work
+              View my projects
             </ButtonLink>
             <ButtonLink
               href={routes.about}
@@ -109,6 +108,7 @@ export function Hero() {
             >
               About me
             </ButtonLink>
+            <ResumeButton className="bg-background/40" />
           </div>
         </div>
 
@@ -138,29 +138,32 @@ export function Hero() {
         </div>
 
         {/* Verified figures */}
-        <dl className="enter z-10 mt-6 grid grid-cols-2 gap-y-5 border-t border-foreground/15 pt-5 sm:grid-cols-4 md:mt-8 md:gap-y-6 md:pt-6 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-5 lg:grid-cols-2 lg:gap-y-3 lg:border-t-0 lg:pt-0 xl:grid-cols-4" style={delay(0.12)}>
+        <dl className="enter z-10 mt-6 grid grid-cols-2 gap-y-5 border-t border-foreground/15 pt-5 sm:grid-cols-3 md:mt-8 md:gap-y-6 md:pt-6 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-5 lg:gap-y-3 lg:border-t-0 lg:pt-0" style={delay(0.12)}>
           {points.map(({ icon: Icon, value, label }, i) => (
+            // A dl group may only hold dt and dd, so the icon lives inside the dd and the
+            // label is indented by the icon's width plus the gap (pl-9) to keep the column.
             <div
               key={label}
-              // Two columns on phones and at lg (narrow copy column), four on sm/md and xl+.
+              // Two columns on phones, one row of three from sm up.
               className={cn(
-                "flex items-start gap-3 border-foreground/15 pr-3",
-                i % 2 === 1 && "border-l pl-4",
-                i === 2 && "sm:border-l sm:pl-4 lg:border-l-0 lg:pl-0 xl:border-l xl:pl-4",
+                "flex flex-col gap-1.5 border-foreground/15 pr-3",
+                i === 1 && "border-l pl-4",
+                i === 2 && "sm:border-l sm:pl-4",
               )}
             >
-              <Icon aria-hidden="true" className="mt-1 size-6 shrink-0 text-accent" strokeWidth={1.5} />
-              <div className="flex flex-col gap-1.5">
-                <dt className="type-label order-2 leading-snug tracking-[0.08em] text-foreground/78">{label}</dt>
-                <dd className="order-1 font-display text-2xl leading-none font-medium tracking-[-0.03em] md:text-3xl">{value}</dd>
-              </div>
+              <dt className="type-label order-2 pl-9 leading-snug tracking-[0.08em] text-foreground/78">{label}</dt>
+              <dd className="order-1 flex items-start gap-3 font-display text-2xl leading-none font-medium tracking-[-0.03em] md:text-3xl">
+                {/* -mb-1 cancels mt-1, so the icon never makes the row taller than the value. */}
+                <Icon aria-hidden="true" className="mt-1 -mb-1 size-6 shrink-0 text-accent" strokeWidth={1.5} />
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
 
         {/* Scroll cue and location. Explicit placement: it shares row 3 with the portrait's faded base. */}
         <div className="z-10 flex items-center justify-between gap-4 py-5 sm:gap-6 lg:col-span-12 lg:col-start-1 lg:row-start-3 lg:py-1.5">
-          <a href="#about" className="group inline-flex items-center gap-3 whitespace-nowrap text-foreground/75 hover:text-foreground sm:gap-4">
+          <a href="#work" className="group inline-flex items-center gap-3 whitespace-nowrap text-foreground/75 hover:text-foreground sm:gap-4">
             <span className="flex size-10 shrink-0 items-center sm:size-11 justify-center rounded-full border border-foreground/30 transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
               <ArrowDown
                 aria-hidden="true"

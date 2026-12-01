@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Grid } from "@/components/layout/grid";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { ActionArrow } from "@/components/ui/action-arrow";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -648,7 +649,10 @@ export default function DesignSystemPage() {
         title="Motion"
         description="Motion confirms interaction and nothing more. Short, damped, transform-only — and it respects reduced-motion settings."
       >
-        <MotionDemos />
+        {/* The only Framer Motion consumer, so the provider is scoped here and other pages ship without it. */}
+        <MotionProvider>
+          <MotionDemos />
+        </MotionProvider>
         <SpecNote>
           Framer Motion for component interaction · GSAP reserved for future scroll choreography.
         </SpecNote>

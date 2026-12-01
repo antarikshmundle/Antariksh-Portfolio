@@ -1,6 +1,6 @@
 /**
- * Current direction — what Antariksh is focusing on now. These are directions
- * drawn from his resume and coursework, not proficiency claims.
+ * Current direction — what Antariksh is focusing on now, shown on the About
+ * page. Directions drawn from his resume and coursework, not proficiency claims.
  */
 
 export type FocusItem = {
@@ -20,7 +20,7 @@ export const focusItems: FocusItem[] = [
   },
   {
     number: "02",
-    title: "Data → Intelligence",
+    title: "Data analysis",
     description:
       "Data analysis, preprocessing and model-oriented workflows: the work that turns raw information into something an application can act on.",
     tags: ["Data", "Analysis", "Models"],
@@ -37,9 +37,6 @@ export const focusItems: FocusItem[] = [
     title: "Applied systems",
     description:
       "Connecting software and intelligent processing to physical devices through IoT and sensor-based projects.",
-    tags: ["IoT", "ESP32", "Sensors"],
+    tags: ["IoT", "ESP8266", "Sensors"],
   },
 ];
-
-/** Quadrants of the focus map, in reading order (top-left → bottom-right). */
-export const focusQuadrants = ["AI", "Data", "Software", "Systems"];

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { TechLabel } from "@/components/ui/tech-label";
-import { navigation, siteConfig } from "@/data/site";
+import { navigation, resume, siteConfig } from "@/data/site";
 import { socials } from "@/data/socials";
 
 const linkStyles =
@@ -15,8 +15,8 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-border/20 bg-surface">
       <Container>
-        <div className="grid gap-x-gutter gap-y-12 pt-14 pb-12 md:grid-cols-6 md:pt-20 lg:grid-cols-12">
-          <div className="md:col-span-6 lg:col-span-6">
+        <div className="grid gap-x-gutter gap-y-10 pt-12 pb-10 md:grid-cols-6 md:pt-14 lg:grid-cols-12">
+          <div className="md:col-span-6 lg:col-span-5">
             <p className="type-section">
               {siteConfig.name.split(" ")[0]} <em className="font-serif font-normal italic">{siteConfig.name.split(" ").slice(1).join(" ")}</em>
             </p>
@@ -27,9 +27,9 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <nav aria-label="Footer" className="md:col-span-2 lg:col-span-2 lg:col-start-8">
-            <TechLabel tone="muted">Index</TechLabel>
-            <ul className="mt-4 flex flex-col gap-2.5">
+          <nav aria-label="Footer" className="md:col-span-2 lg:col-span-3 lg:col-start-6">
+            <TechLabel tone="muted">Pages</TechLabel>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
               {navigation.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkStyles}>
@@ -37,12 +37,19 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a href={resume.href} download={resume.filename} className={`${linkStyles} inline-flex items-center gap-1.5`}>
+                  Resume
+                  <span className="sr-only"> (PDF)</span>
+                  <Download aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+                </a>
+              </li>
             </ul>
           </nav>
 
-          <div className="md:col-span-4 lg:col-span-3">
+          <div className="md:col-span-4 lg:col-span-4 lg:col-start-9">
             <TechLabel tone="muted">Elsewhere</TechLabel>
-            <ul className="mt-4 flex flex-col gap-2.5">
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
               {socials.map((link) =>
                 link.href ? (
                   <li key={link.id}>
@@ -52,7 +59,6 @@ export function SiteFooter() {
                       {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
                     >
                       {link.label}
-                      {link.display && <span className="text-muted-foreground">— {link.display}</span>}
                       {link.external && (
                         <>
                           <ArrowUpRight aria-hidden="true" className="size-3.5" strokeWidth={1.75} />

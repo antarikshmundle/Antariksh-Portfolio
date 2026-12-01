@@ -15,10 +15,7 @@ function SkillGroupRow({ group }: { group: SkillGroup }) {
       <span className="font-display text-3xl font-medium tracking-[-0.04em] text-muted-foreground transition-colors duration-300 group-hover:text-accent md:text-4xl">
         {group.number}
       </span>
-      <div className="flex flex-col gap-3">
-        <h3 className="type-subheading">{group.title}</h3>
-        <p className="type-body max-w-sm text-muted-foreground">{group.description}</p>
-      </div>
+      <h3 className="type-subheading">{group.title}</h3>
       <ul
         aria-label={`${group.title} technologies`}
         className="col-start-2 grid grid-cols-2 gap-x-4 md:gap-x-6 xl:col-start-3"
@@ -49,13 +46,12 @@ export function SkillsSection() {
           index="03"
           label="Skills"
           kanji="技術"
-          meta={`${String(skillGroups.length).padStart(2, "0")} groups`}
           title={
             <>
               What I build <em>with.</em>
             </>
           }
-          intro="The tools I reach for to take an idea from data and models to a working system — listed as used in projects, not as proficiency scores."
+          intro="Tools I've used in my projects and coursework. It's a list, not a rating."
         />
 
         <Grid className="mt-16 gap-y-14 md:mt-20">
@@ -66,12 +62,6 @@ export function SkillsSection() {
                   <StackPipeline />
                 </div>
               </Frame>
-            </Reveal>
-            <Reveal delay={0.08} className="mt-10">
-              <p className="font-serif text-2xl leading-snug text-balance italic">
-                The stack follows the problem — the simplest combination that turns an idea into
-                something people can use.
-              </p>
             </Reveal>
           </div>
 

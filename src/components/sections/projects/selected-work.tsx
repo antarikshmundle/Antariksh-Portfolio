@@ -1,10 +1,15 @@
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Reveal } from "@/components/motion/reveal";
-import { TechLabel } from "@/components/ui/tech-label";
+import { ButtonLink } from "@/components/ui/button";
 import { projects } from "@/data/projects";
+import { routes } from "@/data/site";
 import { FeaturedProject, ProjectIndexRow } from "./project-item";
+
+const countWords = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /**
  * Featured projects (documented write-ups) get the full case-study card;
@@ -19,16 +24,15 @@ export function SelectedWork() {
       <Container>
         <SectionHeading
           id="work-title"
-          index="02"
+          index="01"
           label="Projects"
           kanji="作品"
-          meta={`${String(projects.length).padStart(2, "0")} projects`}
           title={
             <>
-              Systems built end to <em>end.</em>
+              What I&apos;ve <em>built.</em>
             </>
           }
-          intro="Two in-depth case studies, then the wider set of builds across management software and IoT."
+          intro={`${capitalise(countWords[featured.length] ?? String(featured.length))} projects written up in full — architecture, trade-offs and results — and ${countWords[more.length] ?? more.length} smaller ones, each marked with where it stands.`}
         />
 
         <ol className="mt-16 flex flex-col gap-24 md:mt-20 lg:mt-28 lg:gap-36">
@@ -43,10 +47,7 @@ export function SelectedWork() {
 
         {more.length > 0 && (
           <div className="mt-24 lg:mt-36">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6">
-              <h3 className="type-subheading">More builds</h3>
-              <TechLabel tone="muted">Project briefs</TechLabel>
-            </div>
+            <h3 className="type-subheading pb-6">Smaller projects</h3>
             <ol className="border-b border-border/20">
               {more.map((project, i) => (
                 <li key={project.slug}>
@@ -58,6 +59,12 @@ export function SelectedWork() {
             </ol>
           </div>
         )}
+
+        <Reveal className="mt-12 md:mt-16">
+          <ButtonLink href={routes.projects} variant="secondary" icon={<ArrowRight className="size-4" strokeWidth={1.75} />}>
+            View all projects
+          </ButtonLink>
+        </Reveal>
       </Container>
     </Section>
   );

@@ -16,28 +16,25 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const project = getProject(slug);
   if (!project) return {};
 
-  // The root layout's title template appends " — Antariksh Mundle".
-  // Metadata merges shallowly: defining openGraph/twitter here would drop the
-  // root's file-based cards, so they are referenced explicitly.
-  const card = { width: 1200, height: 630, alt: `${siteConfig.name} — ${siteConfig.role}` };
+  // The root layout's title template appends " — Antariksh Mundle". The share
+  // images come from this segment's own opengraph-image and twitter-image files.
   const shareTitle = `${project.title} — ${siteConfig.name}`;
 
   return {
     title: project.title,
     description: project.summary,
+    alternates: { canonical: getProjectHref(project.slug) },
     openGraph: {
       type: "article",
       siteName: siteConfig.name,
       title: shareTitle,
       description: project.summary,
       url: getProjectHref(project.slug),
-      images: [{ url: "/opengraph-image", type: "image/png", ...card }],
     },
     twitter: {
       card: "summary_large_image",
       title: shareTitle,
       description: project.summary,
-      images: [{ url: "/twitter-image", ...card }],
     },
   };
 }

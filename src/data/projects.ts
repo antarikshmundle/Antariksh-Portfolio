@@ -1,3 +1,8 @@
+import type { StaticImageData } from "next/image";
+import cropCover from "@/assets/projects/crop-ai-analyzer.jpg";
+import pceCover from "@/assets/projects/pce-campus-navigator.jpg";
+import sophiaCover from "@/assets/projects/sophia-forum.jpg";
+
 export type ProjectVisualType = "campus" | "inference" | "records" | "sensor";
 export type ProjectVisualTone = "surface" | "inverse" | "outline";
 
@@ -28,6 +33,26 @@ export type ProjectResult = {
   detail?: string;
 };
 
+/**
+ * Where a project stands. `kind` drives the badge styling; `label` is the
+ * words shown. Deployment is separate: it is shown only through `liveUrl`.
+ */
+export type ProjectStatus = {
+  label: string;
+  kind: "complete" | "ongoing" | "partial";
+};
+
+/** A genuine screenshot of the deployed project, captured from its live URL. */
+export type ProjectCover = {
+  image: StaticImageData;
+  alt: string;
+  /** Shown under the image so a screenshot is never mistaken for an illustration, or vice versa. */
+  caption: string;
+};
+
+/** Date the live deployments and their screenshots were last checked. */
+export const deploymentsCheckedOn = "17 November 2026";
+
 export type Project = {
   slug: string;
   number: string;
@@ -45,7 +70,9 @@ export type Project = {
   tags: string[];
   /** Verified implementation stack — rendered only when provided. */
   technologies?: string[];
-  status?: string;
+  status: ProjectStatus;
+  /** Real screenshot; without one, the conceptual visual below is shown and labelled as an illustration. */
+  cover?: ProjectCover;
   visual: {
     type: ProjectVisualType;
     tone: ProjectVisualTone;
@@ -57,6 +84,8 @@ export type Project = {
    */
   overview?: string;
   problem?: string;
+  /** What Antariksh did, as far as it is verified. Left out when it isn't. */
+  role?: string;
   approach?: string;
   features?: string[];
   architecture?: string;
@@ -70,9 +99,9 @@ export type Project = {
   resultsSource?: string;
   future?: string;
   roadmap?: string[];
-  /** Verified repository URL — the "View source" link appears only when set. */
+  /** Public repository, linked only when it is safe to share. */
   github?: string | null;
-  /** Verified live URL — the "Open project" link appears only when set. */
+  /** Deployment verified in a browser on `deploymentsCheckedOn`. */
   liveUrl?: string | null;
 };
 
@@ -82,11 +111,17 @@ export const projects: Project[] = [
     number: "01",
     title: "PCE Campus Navigator",
     featured: true,
-    kicker: "Grounded campus search and navigation",
+    kicker: "Campus search, distance estimates and a Google Maps hand-off",
     summary:
-      "Navigation for the PCE campus, built to help students and visitors find the right place, estimate the distance, and hand off to Google Maps for walking directions.",
+      "A map-first web app for the Priyadarshini College of Engineering campus. It finds any of 69 campus places even with typos, answers questions only from stored records, and hands off to Google Maps for walking directions.",
     category: "Campus navigation",
     tags: ["Navigation", "Campus"],
+    status: { label: "Completed", kind: "complete" },
+    cover: {
+      image: pceCover,
+      alt: "PCE Campus Navigator showing the Explore campus list of 69 places beside a Google map of the campus",
+      caption: `Screenshot of the live app, ${deploymentsCheckedOn}.`,
+    },
     visual: { type: "campus", tone: "surface" },
     technologies: ["React", "Vite", "Tailwind CSS", "FastAPI", "PostgreSQL", "Google Maps", "OpenStreetMap"],
     // The production URL listed on the repository. (The previous link pointed
@@ -100,6 +135,8 @@ export const projects: Project[] = [
       "The places students and visitors look for are spread across several buildings and floors, and the words people use for them rarely match the names in the official directory. Generic map apps don't know these internal places at all. Static maps and signboards can't answer a question or say how far away something is. Behind all of this sits a quieter problem: the directory has to be maintained, and without tooling there is no easy way to see where its data is weak or what people are actually looking for.",
     approach:
       "The campus directory is the canonical source: every search result, assistant answer and map marker resolves back to one of its records. The React frontend is map-first, and search ranks the campus records the app has loaded. The Campus AI has no separate knowledge source. It sits on top of the same resolution system as search. Places from OpenStreetMap live in their own layer and are kept separate from the directory. Saved and recently viewed places stay on the device in localStorage, while a FastAPI and PostgreSQL backend handles the directory, the admin area and analytics.",
+
+    role: "I built it on my own: the React frontend, the FastAPI and PostgreSQL backend, the search and Campus AI logic, and the admin area.",
 
     architecture:
       "Three tiers carry the campus data: the browser runs the React and Vite application, which talks to a FastAPI REST API backed by PostgreSQL. Map rendering, external places, the user's position, voice input and on-device storage sit beside the browser rather than behind the API.",
@@ -188,14 +225,14 @@ export const projects: Project[] = [
       "Map availability depends on the Google Maps configuration and billing, which sit outside the application.",
     ],
     outcome:
-      "The documented feature set is complete, from search and the Campus AI through Nearby and the admin area. The project went through a documented Stage 13 QA pass covering API and security checks, browser flows, error states, responsive layouts and reduced-motion behaviour, and the documentation records Stage 13's final status as PASS.",
+      "The documented feature set is complete, from search and the Campus AI through Nearby and the admin area. The project went through a documented Stage 13 QA pass covering API and security checks, browser flows, error states, responsive layouts and reduced-motion behaviour, and the project's own documentation records Stage 13's final status as PASS. That is my own QA pass, not an external audit.",
     results: [
-      { value: "69", label: "Canonical campus places", detail: "One directory that search, the Campus AI and the map all resolve to." },
+      { value: "69", label: "Canonical campus places", detail: "The count in the project's campus directory, which search, the Campus AI and the map all resolve to." },
       { value: "8", label: "Search match tiers", detail: "From exact name down to description, with length-aware typo tolerance." },
       { value: "105", label: "Nearby places outside the directory", detail: "71 around PCE and 34 across Nagpur, from OpenStreetMap." },
-      { value: "PASS", label: "Stage 13 QA", detail: "API, security, browser flows, error states, responsive and reduced-motion checks." },
+      { value: "PASS", label: "Stage 13 QA (self-run)", detail: "The project's own QA pass: API, security, browser flows, error states, responsive and reduced-motion checks." },
     ],
-    resultsSource: "Figures from the project's README and Stage 13 QA documentation.",
+    resultsSource: "As documented in the project's README and Stage 13 QA notes. Not independently audited.",
     future: "The next steps remove the current constraints and harden what is already there.",
     roadmap: [
       "Enable the Google Routes API, with quotas, to switch on in-app navigation",
@@ -222,11 +259,17 @@ export const projects: Project[] = [
     // redirects here (next.config.ts).
     alsoKnownAs: "AgriVerse",
     featured: true,
-    kicker: "Three trained models, one honest advisory",
+    kicker: "Three trained models behind one farm advisory",
     summary:
-      "A farm decision-support platform that combines three trained models — crop recommendation, plant-disease detection and yield prediction — with live weather and market data, and says plainly when evidence is missing.",
+      "A farm decision-support app that serves crop recommendation, plant-disease detection and yield prediction alongside live weather and market prices. When data is missing, it says so instead of filling the gap.",
     category: "Applied AI",
     tags: ["Machine learning", "Computer vision", "Agriculture"],
+    status: { label: "Completed", kind: "complete" },
+    cover: {
+      image: cropCover,
+      alt: "The AgriVerse sign-in screen of the live Crop AI Analyzer app",
+      caption: `Screenshot of the live app's sign-in screen, ${deploymentsCheckedOn}. The dashboard needs an account.`,
+    },
     visual: { type: "inference", tone: "outline" },
     technologies: [
       "React",
@@ -252,6 +295,8 @@ export const projects: Project[] = [
       "The decisions a farm faces — what to plant, whether a leaf is diseased, what a season might yield — depend on evidence spread across soil readings, leaf images, historical production data, weather and market prices. A tool that blends that evidence into one recommendation is only useful if it is clear about which evidence it actually has, and never fills the gaps with numbers that look real.",
     approach:
       "Each model is trained offline, committed as an artifact with a metadata file that records its dataset, split and test metrics, and loaded by its own service in the API. A missing or corrupt artifact returns an explicit 503 rather than a silent fallback. The advisory engine combines a farm's latest persisted crop and yield results with live Open-Meteo weather and Agmarknet market data, and reports missing evidence through a data-completeness field instead of substituting it. Disease results are shown separately as farm-health context and never mixed into crop scoring. Financial, risk and credit-readiness calculations are deterministic rules, and the project documents them as rules, not as machine learning.",
+
+    role: "I built it on my own, including training the three models, the FastAPI backend and the React frontend.",
 
     architecture:
       "A React and Vite single-page app talks to a FastAPI REST API backed by PostgreSQL. Every farm route is protected by JWT authentication and scoped to the farm's owner. Model artifacts load inside the API; weather and market data come from live external providers.",
@@ -332,33 +377,198 @@ export const projects: Project[] = [
       "Tables are created with create_all() and there is no migration tooling — workable because every schema change so far has been additive.",
     ],
     outcome:
-      "All three models ship with the repository as trained artifacts, each beside a metadata file recording its dataset, split and test metrics, so the app runs without a training step. The backend includes pytest modules for authentication, farms, each model, weather, market, schemes, alerts, history and reports.",
+      "All three models ship with the repository as trained artifacts, each beside a metadata file recording its dataset, split and test metrics, so the app runs without a training step. The metrics below are the ones those files report from the project's own evaluation runs; they have not been independently reproduced. The backend includes pytest modules for authentication, farms, each model, weather, market, schemes, alerts, history and reports.",
     results: [
-      { value: "95.8%", label: "Disease model test accuracy", detail: "MobileNetV2 · 38 classes · 10,849 held-out images · macro-F1 0.949" },
-      { value: "0.9955", label: "Crop model held-out macro-F1", detail: "RandomForest · 22 crops · vs 0.9794 for the DecisionTree it replaced" },
-      { value: "1.82", label: "Yield model test MAE, t/ha", detail: "Chronological split · tested on 2018–2020 · R² 0.072, reported with its diagnosis" },
+      { value: "95.8%", label: "Reported disease-model test accuracy", detail: "MobileNetV2 · 38 classes · 10,849 held-out images · macro-F1 0.949" },
+      { value: "0.9955", label: "Reported crop-model macro-F1", detail: "RandomForest · 22 crops · vs 0.9794 for the DecisionTree it replaced" },
+      { value: "1.82", label: "Reported yield-model test MAE, t/ha", detail: "Chronological split · tested on 2018–2020 · R² 0.072, reported with its diagnosis" },
       { value: "3", label: "Trained models in the API", detail: "Each fails with an explicit 503, never a silent fallback" },
     ],
-    resultsSource: "Test metrics as recorded in the repository's model metadata files.",
+    resultsSource: "Reported by the project's own evaluation runs, as recorded in the repository's model metadata files. Not independently reproduced.",
   },
+  /*
+   * Taken from the sophia-forum repository (README, src/, supabase/ and
+   * tests/) and from the live site, checked on deploymentsCheckedOn.
+   */
   {
-    slug: "gym-management-system",
+    slug: "sophia-forum",
     number: "03",
-    title: "Gym Management System",
+    title: "Sophia Forum",
+    featured: true,
+    kicker: "A department forum website with its own CMS",
     summary:
-      "A management system for running a gym, keeping members and day-to-day records organised in one place.",
-    category: "Management software",
-    tags: ["Software", "Management"],
-    visual: { type: "records", tone: "inverse" },
+      "The website and content management system for Sophia Forum, the student forum of the AI & Data Science department at Priyadarshini College of Engineering, Nagpur. Public pages cover the department, faculty, team, events and gallery; signed-in administrators manage that content.",
+    category: "Web development",
+    tags: ["Web", "CMS"],
+    status: { label: "Live", kind: "complete" },
+    cover: {
+      image: sophiaCover,
+      alt: "The About page of the Sophia Forum website, with the forum's mission, vision and objectives",
+      caption: `Screenshot of the live site's About page, ${deploymentsCheckedOn}.`,
+    },
+    visual: { type: "records", tone: "surface" },
+    technologies: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "Framer Motion",
+      "Supabase",
+      "PostgreSQL",
+      "Vitest",
+      "Testing Library",
+      "Playwright",
+    ],
+    liveUrl: "https://sophia-forum.vercel.app/",
+    github: "https://github.com/antarikshmundle/sophia-forum",
+
+    overview:
+      "Sophia Forum is the website of the AI & Data Science department's student forum at Priyadarshini College of Engineering. It has two parts: a public site with the forum's events, gallery, team and department information, and an admin area where signed-in administrators manage that content. The CMS is backed by Supabase — PostgreSQL with Row Level Security, Auth and Storage.",
+    role: "Independently developed the Sophia Forum website and admin CMS, using AI coding assistance throughout development.",
+    approach:
+      "The app runs in one of two modes, chosen by environment variables. Demo mode needs no backend: content comes from static data and admin changes stay in the browser. Supabase mode turns on real admin sign-in, the /api/admin routes and public pages that read published records from the database. A build check refuses a production build unless Supabase mode is configured with a publishable key and no secret value in any public variable, so a production deployment can't quietly ship the demo site.",
+
+    architecture:
+      "A Next.js App Router application serves both the public pages and the admin screens. Middleware guards the admin routes, route handlers under /api/admin check authorisation again, and Supabase stores the content with Row Level Security on every table.",
+    system: {
+      layers: [
+        { name: "Browser", role: "Public pages, and the admin area after sign-in" },
+        { name: "Next.js application", role: "Public routes, /admin screens and /api route handlers" },
+        { name: "Middleware and /api/admin", role: "Admin-only sessions, re-checked by every route handler" },
+        { name: "Supabase PostgreSQL", role: "Content tables with Row Level Security, plus an audit log" },
+      ],
+      aside: {
+        label: "Also from Supabase",
+        note: "Used by the application alongside the database.",
+        items: [
+          { name: "Supabase Auth", role: "Administrator sign-in; public sign-up is turned off" },
+          { name: "Supabase Storage", role: "The site-media bucket for JPEG, PNG and WebP images up to 4 MB" },
+        ],
+      },
+    },
+    features: [
+      "Public pages for home, about, team and member profiles, events and event details, and a photo and video gallery",
+      "Admin managers for events, gallery, team and faculty, including the HOD's messages",
+      "A content manager for editable site text, available in Supabase mode",
+      "Image uploads to Supabase Storage, with each file's real type checked on the server from its contents",
+      "Admin access limited to verified sessions with the admin role, lasting at most eight hours",
+      "An audit log of content changes",
+      "Ten database migrations, each with a matching rollback script",
+    ],
+
+    buildNotes: [
+      {
+        title: "Admin access, checked in three places",
+        paragraphs: [
+          "Middleware admits only a verified session whose profile has the admin role, and ends sessions after eight hours. Every /api/admin route checks authorisation again on the server, and Row Level Security in the database enforces the same rules, so no single layer is trusted on its own.",
+          "Session cookies are httpOnly, Secure and SameSite=Lax. The app needs only the public Supabase URL and the publishable key; it never uses a service-role key.",
+        ],
+        steps: { label: "Checks on an admin request", items: ["Middleware session", "Route handler", "Row Level Security"] },
+      },
+      {
+        title: "Tests",
+        paragraphs: [
+          "The repository has 36 unit test files run with Vitest and Testing Library, 6 database test files that create a disposable local PostgreSQL cluster, apply every migration and delete the cluster afterwards, and 2 Playwright smoke-test files that check the public pages without signing in.",
+        ],
+      },
+    ],
+
+    challenges: [
+      "The admin area needs an administrator account, so the CMS can't be tried publicly; the live site shows only the public pages.",
+      "The Users screen in the admin area is still a browser-local demo.",
+      "The Content Security Policy is report-only for now: browsers log violations but block nothing.",
+      "A Sophia Bot assistant is built but switched off; production shows a read-only preview that sends no requests.",
+      "Demo mode uses public accounts and a forgeable cookie, so it is for local development only.",
+    ],
+    outcome: `The public site is live: on ${deploymentsCheckedOn} its home, about, team, events and gallery pages were checked in a browser and loaded without errors. Live describes the deployment, not feature completeness — the limitations under Trade-offs below still apply.`,
+  },
+  /*
+   * Smaller projects. Each is described only as far as its repository (or,
+   * for the IoT build, Antariksh's own account) supports — status included.
+   */
+  {
+    slug: "ashwamedh-2026-website",
+    number: "04",
+    title: "ASHWAMEDH 2026 Website",
+    summary:
+      "An independently initiated website and admin CMS project for ASHWAMEDH 2026, developed with AI coding assistance. It is still in progress and has not launched.",
+    category: "Web development",
+    tags: ["Web", "Events"],
+    status: { label: "In progress · not launched", kind: "ongoing" },
+    visual: { type: "records", tone: "outline" },
+    // Owner-verified: Antariksh's own initiative, solo developer, AI-assisted.
+    // The implementation lives on the develop branch; main holds only a stub.
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vitest"],
+    github: "https://github.com/antarikshmundle/ASHWAMEDH-WEBSITE/tree/develop",
+    overview:
+      "A website and admin CMS for ASHWAMEDH 2026. Public pages present the event and its individual events; an admin area manages that content. It is still being built and has no public deployment.",
+    role: "My own initiative. I'm the only developer on it, and I develop it with the help of an AI coding assistant; it remains my own project.",
+    features: [
+      "Public pages for the event and its individual events",
+      "An admin area for editing events, media, gallery, team and site settings",
+      "Admin sign-in with hashed passwords and a signed session cookie",
+      "Supabase Postgres for content and Supabase Storage for media",
+      "Database migrations and an automated test suite run with Vitest",
+    ],
+    challenges: [
+      "Not launched: there is no production deployment yet.",
+      "The work so far is on the repository's develop branch; the main branch holds only the initial setup.",
+      "Developed with AI coding assistance.",
+      "This is my own project, not an official college website.",
+    ],
   },
   {
     slug: "iot-environmental-monitoring-system",
-    number: "04",
+    number: "05",
     title: "IoT Environmental Monitoring System",
-    summary: "An IoT system for monitoring environmental conditions, reading sensor data from connected hardware.",
+    summary:
+      "A small environmental monitoring prototype using an ESP8266 NodeMCU and DHT11 sensor to read temperature and humidity, with readings displayed through the Arduino Serial Monitor.",
     category: "IoT",
-    tags: ["IoT", "Monitoring"],
+    tags: ["IoT", "Sensors"],
+    status: { label: "Working physical prototype", kind: "complete" },
     visual: { type: "sensor", tone: "surface" },
+    technologies: ["ESP8266 / NodeMCU", "DHT11", "Arduino Serial Monitor"],
+  },
+  {
+    slug: "deepfake-image-detector",
+    number: "06",
+    title: "Deepfake Image Detector",
+    summary:
+      "A Streamlit prototype that runs face images through pretrained deepfake-detection models from published research. I built the app around the models; I did not train them.",
+    category: "Computer vision",
+    tags: ["Computer vision", "Prototype"],
+    status: { label: "Experiment · incomplete", kind: "partial" },
+    visual: { type: "inference", tone: "inverse" },
+    technologies: ["Python", "Streamlit", "PyTorch", "EfficientNet-B4 (pretrained)", "BlazeFace"],
+    // No source link: the repository doesn't run as committed (helper modules
+    // are missing), so it stays unlinked until it is usable.
+    role: "My own experiment: I built the Streamlit app around pretrained models from published research.",
+    features: [
+      "A Streamlit interface for uploading an image or a video",
+      "Intended pipeline: BlazeFace finds the face, then a pretrained EfficientNet-B4 detector scores it as real or fake",
+    ],
+    challenges: [
+      "The detection models are external pretrained research models. I did not train them, and the project makes no accuracy claim of its own.",
+      "The accuracy charts in the app use placeholder data, so they are not results.",
+      "The repository is incomplete: helper modules it imports are not committed, so it does not run as it stands.",
+      "An experiment, not a production tool.",
+    ],
+  },
+  {
+    slug: "gym-management-system",
+    number: "07",
+    title: "Gym Management System",
+    // One project under two names; the repository is rkfitness-website.
+    alsoKnownAs: "RK Fitness",
+    summary:
+      "An early Flask and SQLite app for keeping a gym's membership records: adding members, listing them and working out when each membership expires. It is unfinished, and the committed code is missing its page template, so it does not run yet.",
+    category: "Web development",
+    tags: ["Web", "Records"],
+    status: { label: "Incomplete prototype", kind: "partial" },
+    // Not linked: the public repository contains a database file with a member record.
+    role: "Independently developed a Flask-based gym membership management prototype.",
+    visual: { type: "records", tone: "inverse" },
+    technologies: ["Python", "Flask", "SQLite"],
   },
 ];
 

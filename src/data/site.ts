@@ -1,9 +1,9 @@
 export const siteConfig = {
   name: "Antariksh Mundle",
   title: "Antariksh Mundle — Portfolio",
-  role: "AI & Data Science Engineer",
+  role: "AI & Data Science student",
   description:
-    "AI & Data Science engineering student in Nagpur, building machine-learning systems, full-stack products and IoT projects — from trained model to the software around it.",
+    "Antariksh Mundle is an AI & Data Science student at Priyadarshini College of Engineering, Nagpur. He builds machine-learning models and the web apps that use them, including a farm advisory app and a campus search tool.",
   /** Production URL, as listed on the repository. Used for absolute metadata URLs. */
   url: "https://antariksh-portfolio-six.vercel.app",
   location: "Nagpur / India",
@@ -17,36 +17,43 @@ export const profile = {
   college: "Priyadarshini College of Engineering",
   location: "Nagpur, India",
   graduation: "2027",
-  cgpa: "7.47",
   focus: "AI · Data · Software",
   /** Areas Antariksh works across — not claims of expertise. */
   areas: ["Python", "Machine learning", "Data science", "Web development", "IoT"],
 } as const;
 
 /**
- * Internal destinations. Some targets are built in later steps; links point
- * at their final location so nothing needs rewiring when they land.
+ * Internal destinations. Homepage sections are addressed by their section id.
  */
 export const routes = {
   home: "/",
   top: "/#top",
   work: "/#work",
+  /** Every project, as cards. */
+  projects: "/projects",
   /** The full About page. The homepage section is aboutSection. */
   about: "/about",
   aboutSection: "/#about",
   skills: "/#skills",
-  journey: "/#journey",
-  achievements: "/#recognition",
+  background: "/#background",
   contact: "/#contact",
+} as const;
+
+/**
+ * The downloadable resume, served from public/. `filename` is the name the
+ * browser saves it under (the link's download attribute).
+ */
+export const resume = {
+  href: "/Antariksh-Mundle-Resume.pdf",
+  filename: "Antariksh-Mundle-Resume.pdf",
 } as const;
 
 /** Primary navigation, shared by the header and footer, in page order. */
 export const navigation = [
   { label: "Home", href: routes.top },
-  { label: "About", href: routes.aboutSection },
   { label: "Projects", href: routes.work },
+  { label: "About", href: routes.aboutSection },
   { label: "Skills", href: routes.skills },
-  { label: "Experience", href: routes.journey },
-  { label: "Achievements", href: routes.achievements },
+  { label: "Background", href: routes.background },
   { label: "Contact", href: routes.contact },
 ] as const;
